@@ -1,5 +1,6 @@
 package org.telegram.mod.ui;
 
+import org.telegram.mod.ModText;
 import org.telegram.messenger.DialogObject;
 import org.telegram.mod.bans.TimedBans;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -25,11 +26,11 @@ public final class BanMenu {
         long until = TimedBans.until(fragment.getUserConfig().getClientUserId(), userId);
         boolean blocked = fragment.getMessagesController().blockePeers.indexOfKey(userId) >= 0;
         List<CharSequence> items = new ArrayList<>();
-        for (String name : NAMES) items.add(name);
-        if (blocked || until > 0) items.add("Разбанить сейчас");
-        items.add("Платные сообщения (звёзды)…");
+        for (String name : NAMES) items.add(ModText.t(name));
+        if (blocked || until > 0) items.add(ModText.t("Разбанить сейчас"));
+        items.add(ModText.t("Платные сообщения (звёзды)…"));
         String title = DialogObject.getName(account, userId);
-        if (until > 0) title += " · бан до " + new SimpleDateFormat("d.MM HH:mm", Locale.US).format(new Date(until));
+        if (until > 0) title += " · " + ModText.t("бан до") + " " + new SimpleDateFormat("d.MM HH:mm", Locale.US).format(new Date(until));
         AlertDialog.Builder builder = new AlertDialog.Builder(fragment.getParentActivity());
         builder.setTitle(title);
         builder.setItems(items.toArray(new CharSequence[0]), (dialog, which) -> {

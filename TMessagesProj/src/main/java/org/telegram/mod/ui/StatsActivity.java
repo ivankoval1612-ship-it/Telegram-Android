@@ -1,5 +1,6 @@
 package org.telegram.mod.ui;
 
+import org.telegram.mod.ModText;
 import android.view.View;
 
 import org.telegram.mod.ChatTypes;
@@ -18,7 +19,7 @@ public class StatsActivity extends UniversalFragment {
 
     @Override
     protected CharSequence getTitle() {
-        return "Статистика";
+        return ModText.t("Статистика");
     }
 
     @Override
@@ -37,16 +38,16 @@ public class StatsActivity extends UniversalFragment {
             }
         }
         long userId = getUserConfig().getClientUserId();
-        items.add(UItem.asHeader("Чаты"));
-        row(items, "Личные", people);
-        row(items, "Боты", bots);
-        row(items, "Группы", groups);
-        row(items, "Каналы", channels);
-        row(items, "Чатов с непрочитанным", unreadChats);
-        row(items, "Непрочитанных сообщений", unreadMessages);
-        row(items, "Локальных папок", FolderStore.load(userId).all().size());
-        row(items, "Закладок", BookmarkStore.load(userId).items().size());
-        items.add(UItem.asShadow("Учитываются только уже загруженные чаты."));
+        items.add(UItem.asHeader(ModText.t("Чаты")));
+        row(items, ModText.t("Личные"), people);
+        row(items, ModText.t("Боты"), bots);
+        row(items, ModText.t("Группы"), groups);
+        row(items, ModText.t("Каналы"), channels);
+        row(items, ModText.t("Чатов с непрочитанным"), unreadChats);
+        row(items, ModText.t("Непрочитанных сообщений"), unreadMessages);
+        row(items, ModText.t("Локальных папок"), FolderStore.load(userId).all().size());
+        row(items, ModText.t("Закладок"), BookmarkStore.load(userId).items().size());
+        items.add(UItem.asShadow(ModText.t("Учитываются только уже загруженные чаты.")));
     }
 
     private static void row(ArrayList<UItem> items, String title, long value) {

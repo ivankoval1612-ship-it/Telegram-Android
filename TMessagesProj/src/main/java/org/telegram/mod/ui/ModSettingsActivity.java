@@ -1,5 +1,6 @@
 package org.telegram.mod.ui;
 
+import org.telegram.mod.ModText;
 import android.app.TimePickerDialog;
 import android.view.View;
 
@@ -44,7 +45,7 @@ public class ModSettingsActivity extends UniversalFragment {
     private static final int ID_ENTRY = 1000;
 
     private static final String[] CAMERA_NAMES = {"Последняя", "Фронтальная", "Основная"};
-    private static final String[] CATEGORY_NAMES = {"личных чатов", "групп", "каналов"};
+    private static final String[] CATEGORY_NAMES = {"Без звука для личных чатов", "Без звука для групп", "Без звука для каналов"};
 
     private interface Value {
         String get();
@@ -84,47 +85,47 @@ public class ModSettingsActivity extends UniversalFragment {
 
     private void buildEntries() {
         entries.clear();
-        add(0, "Темы оформления", "цвет ночной дизайн", null, () -> presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC)));
-        add(0, "Анимации", "эффекты стикеры", null, () -> presentFragment(new LiteModeSettingsActivity()));
-        add(2, "Команды в чате", "mute anim антиспам спам", () -> onOff(ModFlags.COMMANDS), this::toggleCommands);
-        add(2, "Анимации в чате", "кадры создать эмодзи", null, () -> presentFragment(new AnimationsActivity()));
-        add(1, "Локальные папки", "организация чатов", null, () -> presentFragment(new FoldersActivity(FolderTree.ROOT)));
-        add(2, "Закладки", "сохраненные сообщения", null, () -> presentFragment(new BookmarksActivity()));
-        add(3, "Камера в начале кружка", "видеосообщение фронтальная задняя", () -> CAMERA_NAMES[Math.abs(RoundCameraPreference.get() % 3)], this::chooseCamera);
-        add(3, "Спрашивать камеру перед кружком", "выбор передняя задняя кнопка", () -> onOff(ModFlags.ASK_ROUND_CAMERA), () -> toggle(ModFlags.ASK_ROUND_CAMERA));
-        add(3, "Качество кружков", "видеосообщение разрешение битрейт", null, () -> presentFragment(new RoundVideoSettingsActivity()));
-        add(3, "Автозагрузка и качество", "фото видео документы wifi мобильный", null, () -> presentFragment(new DataSettingsActivity()));
-        add(3, "Менеджер кэша", "память очистить по чатам файлы", null, () -> presentFragment(new CacheControlActivity()));
-        add(4, "Тихие часы", "без звука ночь расписание", () -> QuietHours.isEnabled() ? "Вкл." : "Выкл.", () -> {
+        add(0, ModText.t("Темы оформления"), "цвет ночной дизайн", null, () -> presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC)));
+        add(0, ModText.t("Анимации"), "эффекты стикеры", null, () -> presentFragment(new LiteModeSettingsActivity()));
+        add(2, ModText.t("Команды в чате"), "mute anim антиспам спам", () -> onOff(ModFlags.COMMANDS), this::toggleCommands);
+        add(2, ModText.t("Анимации в чате"), "кадры создать эмодзи", null, () -> presentFragment(new AnimationsActivity()));
+        add(1, ModText.t("Локальные папки"), "организация чатов", null, () -> presentFragment(new FoldersActivity(FolderTree.ROOT)));
+        add(2, ModText.t("Закладки"), "сохраненные сообщения", null, () -> presentFragment(new BookmarksActivity()));
+        add(3, ModText.t("Камера в начале кружка"), "видеосообщение фронтальная задняя", () -> ModText.t(CAMERA_NAMES[Math.abs(RoundCameraPreference.get() % 3)]), this::chooseCamera);
+        add(3, ModText.t("Спрашивать камеру перед кружком"), "выбор передняя задняя кнопка", () -> onOff(ModFlags.ASK_ROUND_CAMERA), () -> toggle(ModFlags.ASK_ROUND_CAMERA));
+        add(3, ModText.t("Качество кружков"), "видеосообщение разрешение битрейт", null, () -> presentFragment(new RoundVideoSettingsActivity()));
+        add(3, ModText.t("Автозагрузка и качество"), "фото видео документы wifi мобильный", null, () -> presentFragment(new DataSettingsActivity()));
+        add(3, ModText.t("Менеджер кэша"), "память очистить по чатам файлы", null, () -> presentFragment(new CacheControlActivity()));
+        add(4, ModText.t("Тихие часы"), "без звука ночь расписание", () -> QuietHours.isEnabled() ? ModText.t("Вкл.") : ModText.t("Выкл."), () -> {
             QuietHours.setEnabled(!QuietHours.isEnabled());
             refresh();
         });
-        add(4, "Тихие часы: начало", "время", () -> time(QuietHours.start()), () -> pickTime(true));
-        add(4, "Тихие часы: конец", "время", () -> time(QuietHours.end()), () -> pickTime(false));
+        add(4, ModText.t("Тихие часы: начало"), "время", () -> time(QuietHours.start()), () -> pickTime(true));
+        add(4, ModText.t("Тихие часы: конец"), "время", () -> time(QuietHours.end()), () -> pickTime(false));
         for (int i = 0; i < 3; i++) {
             int category = i;
-            add(4, "Без звука для " + CATEGORY_NAMES[i], "временно отключить категория", () -> until(category), () -> chooseMute(category));
+            add(4, ModText.t(CATEGORY_NAMES[i]), ModText.t("временно отключить категория"), () -> until(category), () -> chooseMute(category));
         }
-        add(4, "Тихие слова", "фильтр уведомлений", () -> NotificationRules.keywords().isEmpty() ? "Нет" : NotificationRules.keywords(),
-                () -> ModDialogs.ask(this, "Слова через запятую", NotificationRules.keywords(), false, words -> {
+        add(4, ModText.t("Тихие слова"), "фильтр уведомлений", () -> NotificationRules.keywords().isEmpty() ? ModText.t("Нет") : NotificationRules.keywords(),
+                () -> ModDialogs.ask(this, ModText.t("Слова через запятую"), NotificationRules.keywords(), false, words -> {
                     NotificationRules.setKeywords(words.trim());
                     refresh();
                 }));
-        add(4, "Звуки и уведомления чатов", "мелодия", null, () -> presentFragment(new NotificationsSettingsActivity()));
-        add(5, "Скрывать текст в уведомлениях", "экран блокировки содержимое", () -> onOff(ModFlags.HIDE_NOTIFICATION_TEXT), () -> toggle(ModFlags.HIDE_NOTIFICATION_TEXT));
-        add(5, "Конфиденциальность Telegram", "онлайн прочитано номер блокировка", null, () -> presentFragment(new PrivacySettingsActivity()));
-        add(6, "Локальные папки", "вложенные", null, () -> presentFragment(new FoldersActivity(FolderTree.ROOT)));
-        add(6, "Папки Telegram", "фильтры вкладки", null, () -> presentFragment(new FiltersSetupActivity()));
-        add(7, "Энергосбережение", "производительность батарея анимации", null, () -> presentFragment(new LiteModeSettingsActivity()));
-        add(8, "Статистика", "количество чатов непрочитанные", null, () -> presentFragment(new StatsActivity()));
-        add(8, "Скопировать резервную копию", "backup экспорт настройки восстановление", null, this::createBackup);
-        add(8, "Восстановить из буфера", "backup импорт настройки", null, this::restoreBackup);
-        add(9, "Код-пароль и биометрия", "pin отпечаток блокировка приложения скрыть", null, () -> presentFragment(PasscodeActivity.determineOpenFragment()));
+        add(4, ModText.t("Звуки и уведомления чатов"), "мелодия", null, () -> presentFragment(new NotificationsSettingsActivity()));
+        add(5, ModText.t("Скрывать текст в уведомлениях"), "экран блокировки содержимое", () -> onOff(ModFlags.HIDE_NOTIFICATION_TEXT), () -> toggle(ModFlags.HIDE_NOTIFICATION_TEXT));
+        add(5, ModText.t("Конфиденциальность Telegram"), "онлайн прочитано номер блокировка", null, () -> presentFragment(new PrivacySettingsActivity()));
+        add(6, ModText.t("Локальные папки"), "вложенные", null, () -> presentFragment(new FoldersActivity(FolderTree.ROOT)));
+        add(6, ModText.t("Папки Telegram"), "фильтры вкладки", null, () -> presentFragment(new FiltersSetupActivity()));
+        add(7, ModText.t("Энергосбережение"), "производительность батарея анимации", null, () -> presentFragment(new LiteModeSettingsActivity()));
+        add(8, ModText.t("Статистика"), "количество чатов непрочитанные", null, () -> presentFragment(new StatsActivity()));
+        add(8, ModText.t("Скопировать резервную копию"), "backup экспорт настройки восстановление", null, this::createBackup);
+        add(8, ModText.t("Восстановить из буфера"), "backup импорт настройки", null, this::restoreBackup);
+        add(9, ModText.t("Код-пароль и биометрия"), "pin отпечаток блокировка приложения скрыть", null, () -> presentFragment(PasscodeActivity.determineOpenFragment()));
     }
 
     @Override
     protected CharSequence getTitle() {
-        return section < 0 ? "Настройки мода" : SECTIONS[section];
+        return section < 0 ? ModText.t("Настройки мода") : ModText.t(SECTIONS[section]);
     }
 
     @Override
@@ -137,30 +138,30 @@ public class ModSettingsActivity extends UniversalFragment {
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         buildEntries();
         if (section < 0) {
-            items.add(UItem.asButton(ID_SEARCH, "Поиск по настройкам", query.isEmpty() ? "" : query));
+            items.add(UItem.asButton(ID_SEARCH, ModText.t("Поиск по настройкам"), query.isEmpty() ? "" : query));
             items.add(UItem.asShadow(null));
         }
         if (section < 0 && query.isEmpty()) {
             for (int i = 0; i < SECTIONS.length; i++) {
-                items.add(UItem.asButton(ID_SECTION + i, SECTIONS[i]));
+                items.add(UItem.asButton(ID_SECTION + i, ModText.t(SECTIONS[i])));
             }
             items.add(UItem.asShadow(null));
-            items.add(UItem.asButton(ID_RESET, "Сбросить настройки мода"));
-            items.add(UItem.asShadow("Папки и закладки при сбросе не удаляются."));
+            items.add(UItem.asButton(ID_RESET, ModText.t("Сбросить настройки мода")));
+            items.add(UItem.asShadow(ModText.t("Папки и закладки при сбросе не удаляются.")));
             return;
         }
         int found = 0;
         for (int i = 0; i < entries.size(); i++) {
             Entry e = entries.get(i);
             boolean visible = section >= 0 ? e.section == section
-                    : SettingsSearch.matches(query, e.title + " " + e.keywords + " " + SECTIONS[e.section]);
+                    : SettingsSearch.matches(query, e.title + " " + e.keywords + " " + ModText.t(SECTIONS[e.section]));
             if (!visible) continue;
             found++;
             items.add(e.value == null
                     ? UItem.asButton(ID_ENTRY + i, e.title)
                     : UItem.asButton(ID_ENTRY + i, e.title, e.value.get()));
         }
-        items.add(UItem.asShadow(found == 0 ? "Ничего не найдено." : null));
+        items.add(UItem.asShadow(found == 0 ? ModText.t("Ничего не найдено.") : null));
     }
 
     @Override
@@ -171,21 +172,21 @@ public class ModSettingsActivity extends UniversalFragment {
         } else if (item.id >= ID_SECTION) {
             presentFragment(new ModSettingsActivity(item.id - ID_SECTION));
         } else if (item.id == ID_SEARCH) {
-            ModDialogs.ask(this, "Поиск по настройкам", query, false, value -> {
+            ModDialogs.ask(this, ModText.t("Поиск по настройкам"), query, false, value -> {
                 query = value.trim();
                 refresh();
             });
         } else if (item.id == ID_RESET) {
             AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-            builder.setTitle("Сбросить настройки мода?");
-            builder.setPositiveButton("Сбросить", (dialog, which) -> {
+            builder.setTitle(ModText.t("Сбросить настройки мода?"));
+            builder.setPositiveButton(ModText.t("Сбросить"), (dialog, which) -> {
                 RoundCameraPreference.reset();
                 QuietHours.reset();
                 NotificationRules.reset();
                 ModFlags.reset();
                 refresh();
             });
-            builder.setNegativeButton("Отмена", null);
+            builder.setNegativeButton(ModText.t("Отмена"), null);
             showDialog(builder.create());
         }
     }
@@ -200,7 +201,7 @@ public class ModSettingsActivity extends UniversalFragment {
     }
 
     private static String onOff(String flag) {
-        return ModFlags.is(flag) ? "Вкл." : "Выкл.";
+        return ModFlags.is(flag) ? ModText.t("Вкл.") : ModText.t("Выкл.");
     }
 
     private void toggle(String flag) {
@@ -214,17 +215,17 @@ public class ModSettingsActivity extends UniversalFragment {
             return;
         }
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-        builder.setTitle("Включить команды?");
-        builder.setMessage(".mute10 — 10 секунд без звука, а новые сообщения собеседника удаляются у вас безвозвратно (только в личных чатах).\n\n.anim сон — отправляет сообщение и меняет его по кадрам.");
-        builder.setPositiveButton("Включить", (dialog, which) -> toggle(ModFlags.COMMANDS));
-        builder.setNegativeButton("Отмена", null);
+        builder.setTitle(ModText.t("Включить команды?"));
+        builder.setMessage(ModText.t(".mute10 — 10 секунд без звука. Сообщения, видео и стикеры собеседника за это время и за минуту до команды удаляются безвозвратно У ОБОИХ. Только в личных чатах.\n\n.anim сон — отправляет сообщение и меняет его по кадрам."));
+        builder.setPositiveButton(ModText.t("Включить"), (dialog, which) -> toggle(ModFlags.COMMANDS));
+        builder.setNegativeButton(ModText.t("Отмена"), null);
         showDialog(builder.create());
     }
 
     private void chooseCamera() {
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-        builder.setTitle("Камера в начале кружка");
-        builder.setItems(CAMERA_NAMES, (dialog, which) -> {
+        builder.setTitle(ModText.t("Камера в начале кружка"));
+        builder.setItems(ModText.all(CAMERA_NAMES), (dialog, which) -> {
             RoundCameraPreference.set(which);
             refresh();
         });
@@ -233,9 +234,9 @@ public class ModSettingsActivity extends UniversalFragment {
 
     private void chooseMute(int category) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-        builder.setTitle("Без звука для " + CATEGORY_NAMES[category]);
+        builder.setTitle(ModText.t(CATEGORY_NAMES[category]));
         long[] hours = {0, 1, 8, 24};
-        builder.setItems(new CharSequence[]{"Выключить", "На 1 час", "На 8 часов", "На сутки"}, (dialog, which) -> {
+        builder.setItems(new CharSequence[]{ModText.t("Выключить"), ModText.t("На 1 час"), ModText.t("На 8 часов"), ModText.t("На сутки")}, (dialog, which) -> {
             NotificationRules.mute(category, hours[which] * 3_600_000L);
             refresh();
         });
@@ -256,9 +257,9 @@ public class ModSettingsActivity extends UniversalFragment {
 
     private void createBackup() {
         long userId = getUserConfig().getClientUserId();
-        ModDialogs.ask(this, "Пароль копии (от 8 символов)", "", true, password -> {
+        ModDialogs.ask(this, ModText.t("Пароль копии (от 8 символов)"), "", true, password -> {
             if (password.length() < 8) {
-                ModDialogs.message(this, "Пароль слишком короткий.");
+                ModDialogs.message(this, ModText.t("Пароль слишком короткий."));
                 return;
             }
             Utilities.globalQueue.postRunnable(() -> {
@@ -271,9 +272,9 @@ public class ModSettingsActivity extends UniversalFragment {
                 String backup = result;
                 AndroidUtilities.runOnUIThread(() -> {
                     if (backup != null && AndroidUtilities.addToClipboard(backup)) {
-                        ModDialogs.message(this, "Копия в буфере обмена. Вставьте её в «Избранное». Без пароля восстановить нельзя.");
+                        ModDialogs.message(this, ModText.t("Копия в буфере обмена. Вставьте её в «Избранное». Без пароля восстановить нельзя."));
                     } else {
-                        ModDialogs.message(this, "Не удалось создать копию.");
+                        ModDialogs.message(this, ModText.t("Не удалось создать копию."));
                     }
                 });
             });
@@ -285,12 +286,12 @@ public class ModSettingsActivity extends UniversalFragment {
         android.content.ClipData clip = clipboard == null ? null : clipboard.getPrimaryClip();
         CharSequence text = clip == null || clip.getItemCount() == 0 ? null : clip.getItemAt(0).getText();
         if (text == null) {
-            ModDialogs.message(this, "Сначала скопируйте резервную копию.");
+            ModDialogs.message(this, ModText.t("Сначала скопируйте резервную копию."));
             return;
         }
         String backup = text.toString();
         long userId = getUserConfig().getClientUserId();
-        ModDialogs.ask(this, "Пароль копии (настройки будут заменены)", "", true, password -> Utilities.globalQueue.postRunnable(() -> {
+        ModDialogs.ask(this, ModText.t("Пароль копии (настройки будут заменены)"), "", true, password -> Utilities.globalQueue.postRunnable(() -> {
             boolean ok = false;
             try {
                 ModBackup.restore(userId, backup, password.toCharArray());
@@ -301,15 +302,15 @@ public class ModSettingsActivity extends UniversalFragment {
             boolean restored = ok;
             AndroidUtilities.runOnUIThread(() -> {
                 refresh();
-                ModDialogs.message(this, restored ? "Восстановлено." : "Неверный пароль или это не копия.");
+                ModDialogs.message(this, restored ? ModText.t("Восстановлено.") : ModText.t("Неверный пароль или это не копия."));
             });
         }));
     }
 
     private static String until(int category) {
         long until = NotificationRules.mutedUntil(category);
-        return until <= System.currentTimeMillis() ? "Выкл."
-                : "до " + new SimpleDateFormat("d.MM HH:mm", Locale.US).format(new Date(until));
+        return until <= System.currentTimeMillis() ? ModText.t("Выкл.")
+                : ModText.t("до") + " " + new SimpleDateFormat("d.MM HH:mm", Locale.US).format(new Date(until));
     }
 
     private static String time(int minutes) {

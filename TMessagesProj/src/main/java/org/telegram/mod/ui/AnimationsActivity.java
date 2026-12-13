@@ -1,5 +1,6 @@
 package org.telegram.mod.ui;
 
+import org.telegram.mod.ModText;
 import android.view.View;
 
 import org.telegram.mod.animations.AnimationList;
@@ -21,7 +22,7 @@ public class AnimationsActivity extends UniversalFragment {
 
     @Override
     protected CharSequence getTitle() {
-        return "Анимации в чате";
+        return ModText.t("Анимации в чате");
     }
 
     @Override
@@ -32,16 +33,16 @@ public class AnimationsActivity extends UniversalFragment {
         for (int i = 0; i < names.size(); i++) {
             items.add(UItem.asButton(ID_ITEM + i, ".anim " + names.get(i), String.valueOf(list.frames(names.get(i)).size())));
         }
-        items.add(UItem.asButton(ID_CREATE, "+ Создать анимацию"));
-        items.add(UItem.asShadow("Напишите в чате «.anim имя». Долгое нажатие здесь удаляет анимацию. Нужны включённые команды."));
+        items.add(UItem.asButton(ID_CREATE, ModText.t("+ Создать анимацию")));
+        items.add(UItem.asShadow(ModText.t("Напишите в чате «.anim имя». Долгое нажатие здесь удаляет анимацию. Нужны включённые команды.")));
     }
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         if (item.id == ID_CREATE) {
-            ModDialogs.ask(this, "Название анимации", "", false, name -> {
+            ModDialogs.ask(this, ModText.t("Название анимации"), "", false, name -> {
                 if (name.trim().isEmpty()) return;
-                ModDialogs.ask(this, "Сколько кадров (2–20)", "4", false, count -> {
+                ModDialogs.ask(this, ModText.t("Сколько кадров (2–20)"), "4", false, count -> {
                     int frames;
                     try {
                         frames = Integer.parseInt(count.trim());
@@ -49,7 +50,7 @@ public class AnimationsActivity extends UniversalFragment {
                         frames = 0;
                     }
                     if (frames < AnimationList.MIN_FRAMES || frames > AnimationList.MAX_FRAMES) {
-                        ModDialogs.message(this, "Нужно число от 2 до 20.");
+                        ModDialogs.message(this, ModText.t("Нужно число от 2 до 20."));
                         return;
                     }
                     askFrame(name, frames, new ArrayList<>());
@@ -62,9 +63,9 @@ public class AnimationsActivity extends UniversalFragment {
     }
 
     private void askFrame(String name, int total, List<String> frames) {
-        ModDialogs.ask(this, "Кадр " + (frames.size() + 1) + " из " + total, "", false, value -> {
+        ModDialogs.ask(this, ModText.t("Кадр") + " " + (frames.size() + 1) + " / " + total, "", false, value -> {
             if (value.trim().isEmpty()) {
-                ModDialogs.message(this, "Пустой кадр. Анимация не сохранена.");
+                ModDialogs.message(this, ModText.t("Пустой кадр. Анимация не сохранена."));
                 return;
             }
             frames.add(value.trim());
@@ -85,14 +86,14 @@ public class AnimationsActivity extends UniversalFragment {
         if (index < 0 || index >= names.size()) return false;
         String name = names.get(index);
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-        builder.setTitle("Удалить «" + name + "»?");
-        builder.setPositiveButton("Удалить", (dialog, which) -> {
+        builder.setTitle(ModText.t("Удалить") + " «" + name + "»?");
+        builder.setPositiveButton(ModText.t("Удалить"), (dialog, which) -> {
             AnimationList list = AnimationStore.load();
             list.remove(name);
             AnimationStore.save(list);
             listView.adapter.update(true);
         });
-        builder.setNegativeButton("Отмена", null);
+        builder.setNegativeButton(ModText.t("Отмена"), null);
         showDialog(builder.create());
         return true;
     }

@@ -277,6 +277,15 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     }
                 } else if (id == 2) {
                     presentSettingFragment(new LogoutActivity());
+                } else if (id == 100) {
+                    int slot = org.telegram.mod.accounts.AccountSwitcher.freeSlot();
+                    if (slot >= 0) {
+                        presentFragment(new LoginActivity(slot));
+                    } else {
+                        android.widget.Toast.makeText(getParentActivity(), org.telegram.mod.ModText.t("Достигнут лимит аккаунтов"), android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                } else if (id > 100) {
+                    org.telegram.mod.accounts.AccountSwitcher.switchTo(id - 101);
                 }
             }
         });
@@ -310,6 +319,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         otherItem = menu.addItem(1, R.drawable.ic_ab_other);
         otherItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
         otherItem.addSubItem(2, R.drawable.msg_leave, getString(R.string.LogOut));
+        otherItem.addSubItem(100, R.drawable.msg_addbot, getString(R.string.AddAccount));
+        for (int account : org.telegram.mod.accounts.AccountSwitcher.accounts()) {
+            if (account != currentAccount) {
+                otherItem.addSubItem(101 + account, R.drawable.msg_contacts,
+                        org.telegram.mod.ModText.t("Переключить") + ": " + org.telegram.messenger.UserObject.getUserName(org.telegram.messenger.UserConfig.getInstance(account).getCurrentUser()));
+            }
+        }
 
         search = new ProfileActivity.SearchAdapter(this, context) {
             @Override
@@ -803,7 +819,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(8, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.settings_devices, getString(R.string.SettingsDevices), getString(R.string.SettingsDevicesInfo)));
         items.add(SettingCell.Factory.of(9, IconBackgroundColors.ORANGE_DEEP.top, IconBackgroundColors.ORANGE_DEEP.bottom, R.drawable.settings_power, getString(R.string.SettingsPowerSaving), getString(R.string.SettingsPowerSavingInfo)));
         items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), LocaleController.getCurrentLanguageName()));
-        items.add(SettingCell.Factory.of(100, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_features, "Настройки мода"));
+        items.add(SettingCell.Factory.of(100, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_features, org.telegram.mod.ModText.t("Настройки мода")));
 
         items.add(UItem.asShadow(null));
         if (!walletAbove && getMessagesController().config.walletAvailable.get()) {

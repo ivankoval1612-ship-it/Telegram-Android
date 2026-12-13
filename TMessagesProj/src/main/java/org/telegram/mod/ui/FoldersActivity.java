@@ -1,5 +1,6 @@
 package org.telegram.mod.ui;
 
+import org.telegram.mod.ModText;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -80,7 +81,7 @@ public class FoldersActivity extends UniversalFragment {
     @Override
     protected CharSequence getTitle() {
         FolderTree.Folder folder = load().get(folderId);
-        return folder == null ? "Локальные папки" : folder.name();
+        return folder == null ? ModText.t("Локальные папки") : folder.name();
     }
 
     @Override
@@ -91,34 +92,34 @@ public class FoldersActivity extends UniversalFragment {
         shownFolders.addAll(tree.children(folderId));
         shownChats.clear();
 
-        items.add(UItem.asHeader("Папки"));
+        items.add(UItem.asHeader(ModText.t("Папки")));
         for (int i = 0; i < shownFolders.size(); i++) {
             FolderTree.Folder folder = shownFolders.get(i);
             items.add(UItem.asButton(ID_FOLDERS + i, dot(folder.color()), folder.name()));
         }
-        items.add(UItem.asButton(ID_CREATE, "+ Создать папку"));
+        items.add(UItem.asButton(ID_CREATE, ModText.t("+ Создать папку")));
         if (current == null) {
-            items.add(UItem.asShadow("Папки хранятся только на этом устройстве. Папки Telegram и сами чаты не меняются."));
+            items.add(UItem.asShadow(ModText.t("Папки хранятся только на этом устройстве. Папки Telegram и сами чаты не меняются.")));
             return;
         }
         items.add(UItem.asShadow(null));
 
         shownChats.addAll(chatsOf(current));
-        items.add(UItem.asHeader("Чаты"));
+        items.add(UItem.asHeader(ModText.t("Чаты")));
         for (int i = 0; i < shownChats.size(); i++) {
             items.add(UItem.asButton(ID_CHATS + i, chatName(shownChats.get(i))));
         }
-        items.add(UItem.asButton(ID_ADD_CHAT, "+ Добавить чат"));
-        items.add(UItem.asShadow("Долгое нажатие на чат: убрать или переместить. Автодобавление по типу видит только уже загруженные чаты."));
+        items.add(UItem.asButton(ID_ADD_CHAT, ModText.t("+ Добавить чат")));
+        items.add(UItem.asShadow(ModText.t("Долгое нажатие на чат: убрать или переместить. Автодобавление по типу видит только уже загруженные чаты.")));
 
-        items.add(UItem.asHeader("Папка"));
-        items.add(UItem.asButton(ID_RENAME, "Переименовать"));
-        items.add(UItem.asButton(ID_COLOR, "Цвет"));
-        items.add(UItem.asButton(ID_AUTO, "Автодобавление по типу", autoLabel(current.autoTypes())));
-        items.add(UItem.asButton(ID_WORDS, "Добавлять по словам в названии", current.words().isEmpty() ? "Нет" : current.words()));
-        items.add(UItem.asButton(ID_UP, "Поднять в списке"));
-        items.add(UItem.asButton(ID_DOWN, "Опустить в списке"));
-        items.add(UItem.asButton(ID_DELETE, "Удалить папку").red());
+        items.add(UItem.asHeader(ModText.t("Папка")));
+        items.add(UItem.asButton(ID_RENAME, ModText.t("Переименовать")));
+        items.add(UItem.asButton(ID_COLOR, ModText.t("Цвет")));
+        items.add(UItem.asButton(ID_AUTO, ModText.t("Автодобавление по типу"), autoLabel(current.autoTypes())));
+        items.add(UItem.asButton(ID_WORDS, ModText.t("Добавлять по словам в названии"), current.words().isEmpty() ? ModText.t("Нет") : current.words()));
+        items.add(UItem.asButton(ID_UP, ModText.t("Поднять в списке")));
+        items.add(UItem.asButton(ID_DOWN, ModText.t("Опустить в списке")));
+        items.add(UItem.asButton(ID_DELETE, ModText.t("Удалить папку")).red());
         items.add(UItem.asShadow(null));
     }
 
@@ -131,7 +132,7 @@ public class FoldersActivity extends UniversalFragment {
             int index = item.id - ID_FOLDERS;
             if (index < shownFolders.size()) presentFragment(new FoldersActivity(shownFolders.get(index).id));
         } else if (item.id == ID_CREATE) {
-            askName("Новая папка", "", name -> {
+            askName(ModText.t("Новая папка"), "", name -> {
                 FolderTree tree = load();
                 tree.create(folderId, name);
                 save(tree);
@@ -139,14 +140,14 @@ public class FoldersActivity extends UniversalFragment {
         } else if (item.id == ID_ADD_CHAT) {
             addChat();
         } else if (item.id == ID_RENAME) {
-            askName("Переименовать", String.valueOf(getTitle()), name -> {
+            askName(ModText.t("Переименовать"), String.valueOf(getTitle()), name -> {
                 FolderTree tree = load();
                 tree.rename(folderId, name);
                 save(tree);
                 actionBar.setTitle(getTitle());
             });
         } else if (item.id == ID_COLOR) {
-            choose("Цвет папки", COLOR_NAMES, which -> {
+            choose(ModText.t("Цвет папки"), ModText.all(COLOR_NAMES), which -> {
                 FolderTree tree = load();
                 tree.setColor(folderId, which);
                 save(tree);
@@ -156,7 +157,7 @@ public class FoldersActivity extends UniversalFragment {
         } else if (item.id == ID_WORDS) {
             FolderTree.Folder folder = load().get(folderId);
             if (folder != null) {
-                askName("Слова через запятую", folder.words(), words -> {
+                askName(ModText.t("Слова через запятую"), folder.words(), words -> {
                     FolderTree tree = load();
                     tree.setWords(folderId, words);
                     save(tree);
@@ -168,15 +169,15 @@ public class FoldersActivity extends UniversalFragment {
             save(tree);
         } else if (item.id == ID_DELETE) {
             AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-            builder.setTitle("Удалить папку?");
-            builder.setMessage("Вложенные папки тоже будут удалены. Чаты и переписка останутся.");
-            builder.setPositiveButton("Удалить", (dialog, which) -> {
+            builder.setTitle(ModText.t("Удалить папку?"));
+            builder.setMessage(ModText.t("Вложенные папки тоже будут удалены. Чаты и переписка останутся."));
+            builder.setPositiveButton(ModText.t("Удалить"), (dialog, which) -> {
                 FolderTree tree = load();
                 tree.delete(folderId);
                 FolderStore.save(userId(), tree);
                 finishFragment();
             });
-            builder.setNegativeButton("Отмена", null);
+            builder.setNegativeButton(ModText.t("Отмена"), null);
             showDialog(builder.create());
         }
     }
@@ -192,16 +193,16 @@ public class FoldersActivity extends UniversalFragment {
             if (targets.get(i).id == folderId) targets.remove(i);
         }
         CharSequence[] choices = new CharSequence[targets.size() + 1];
-        choices[0] = "Убрать из папки";
+        choices[0] = ModText.t("Убрать из папки");
         for (int i = 0; i < targets.size(); i++) {
-            choices[i + 1] = "Переместить в «" + targets.get(i).name() + "»";
+            choices[i + 1] = ModText.t("Переместить в") + " «" + targets.get(i).name() + "»";
         }
         choose(chatName(chatId), choices, which -> {
             FolderTree fresh = load();
             if (which == 0) {
                 FolderTree.Folder current = fresh.get(folderId);
                 if (current != null && !current.chats().contains(chatId)) {
-                    showMessage("Этот чат попал сюда автоматически. Отключите «Автодобавление по типу».");
+                    showMessage(ModText.t("Этот чат попал сюда автоматически. Отключите «Автодобавление по типу»."));
                     return;
                 }
                 fresh.removeChat(folderId, chatId);
@@ -250,9 +251,9 @@ public class FoldersActivity extends UniversalFragment {
     }
 
     private String chatName(long dialogId) {
-        if (dialogId == userId()) return "Избранное";
+        if (dialogId == userId()) return ModText.t("Избранное");
         String name = DialogObject.getName(currentAccount, dialogId);
-        return name.isEmpty() ? "Чат " + dialogId : name;
+        return name.isEmpty() ? ModText.t("Чат") + " " + dialogId : name;
     }
 
     private static String autoLabel(int types) {
@@ -260,10 +261,10 @@ public class FoldersActivity extends UniversalFragment {
         for (int i = 0; i < AUTO.length; i++) {
             if ((types & AUTO[i]) != 0) {
                 if (label.length() > 0) label.append(", ");
-                label.append(AUTO_NAMES[i]);
+                label.append(ModText.t(AUTO_NAMES[i]));
             }
         }
-        return label.length() == 0 ? "Выкл." : label.toString();
+        return label.length() == 0 ? ModText.t("Выкл.") : label.toString();
     }
 
     private void chooseAuto() {
@@ -271,9 +272,9 @@ public class FoldersActivity extends UniversalFragment {
         if (folder == null) return;
         CharSequence[] choices = new CharSequence[AUTO.length];
         for (int i = 0; i < AUTO.length; i++) {
-            choices[i] = ((folder.autoTypes() & AUTO[i]) != 0 ? "✓ " : "") + AUTO_NAMES[i];
+            choices[i] = ((folder.autoTypes() & AUTO[i]) != 0 ? "✓ " : "") + ModText.t(AUTO_NAMES[i]);
         }
-        choose("Автодобавление по типу", choices, which -> {
+        choose(ModText.t("Автодобавление по типу"), choices, which -> {
             FolderTree tree = load();
             tree.toggleAutoType(folderId, AUTO[which]);
             save(tree);
@@ -322,8 +323,8 @@ public class FoldersActivity extends UniversalFragment {
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
         builder.setTitle(title);
         builder.setView(frame);
-        builder.setPositiveButton("Сохранить", (dialog, which) -> result.on(input.getText().toString()));
-        builder.setNegativeButton("Отмена", null);
+        builder.setPositiveButton(ModText.t("Сохранить"), (dialog, which) -> result.on(input.getText().toString()));
+        builder.setNegativeButton(ModText.t("Отмена"), null);
         showDialog(builder.create());
         input.requestFocus();
         AndroidUtilities.runOnUIThread(() -> AndroidUtilities.showKeyboard(input), 200);

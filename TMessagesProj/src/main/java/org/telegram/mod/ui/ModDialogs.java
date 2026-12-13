@@ -1,5 +1,6 @@
 package org.telegram.mod.ui;
 
+import org.telegram.mod.ModText;
 import android.text.InputType;
 import android.widget.FrameLayout;
 
@@ -41,7 +42,7 @@ final class ModDialogs {
         builder.setTitle(title);
         builder.setView(frame);
         builder.setPositiveButton("OK", (dialog, which) -> result.on(input.getText().toString()));
-        builder.setNegativeButton("Отмена", null);
+        builder.setNegativeButton(ModText.t("Отмена"), null);
         fragment.showDialog(builder.create());
         input.requestFocus();
         AndroidUtilities.runOnUIThread(() -> AndroidUtilities.showKeyboard(input), 200);

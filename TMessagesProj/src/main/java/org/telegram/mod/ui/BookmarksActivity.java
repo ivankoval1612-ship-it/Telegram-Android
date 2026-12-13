@@ -1,5 +1,6 @@
 package org.telegram.mod.ui;
 
+import org.telegram.mod.ModText;
 import android.view.View;
 
 import org.telegram.messenger.DialogObject;
@@ -20,7 +21,7 @@ public class BookmarksActivity extends UniversalFragment {
 
     @Override
     protected CharSequence getTitle() {
-        return "Закладки";
+        return ModText.t("Закладки");
     }
 
     @Override
@@ -35,13 +36,13 @@ public class BookmarksActivity extends UniversalFragment {
         shown.addAll(BookmarkStore.load(getUserConfig().getClientUserId()).items());
         for (int i = 0; i < shown.size(); i++) {
             BookmarkList.Bookmark b = shown.get(i);
-            String chat = b.dialogId == getUserConfig().getClientUserId() ? "Избранное" : DialogObject.getName(currentAccount, b.dialogId);
-            String title = b.preview.isEmpty() ? "Сообщение без текста" : b.preview;
+            String chat = b.dialogId == getUserConfig().getClientUserId() ? ModText.t("Избранное") : DialogObject.getName(currentAccount, b.dialogId);
+            String title = b.preview.isEmpty() ? ModText.t("Сообщение без текста") : b.preview;
             items.add(UItem.asButton(i + 1, title, chat));
         }
         items.add(UItem.asShadow(shown.isEmpty()
-                ? "Пока пусто. Нажмите на сообщение в чате и выберите «В закладки»."
-                : "Долгое нажатие — удалить закладку."));
+                ? ModText.t("Пока пусто. Нажмите на сообщение в чате и выберите «В закладки».")
+                : ModText.t("Долгое нажатие — удалить закладку.")));
     }
 
     @Override
@@ -58,16 +59,16 @@ public class BookmarksActivity extends UniversalFragment {
         if (index < 0 || index >= shown.size()) return false;
         BookmarkList.Bookmark b = shown.get(index);
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-        builder.setTitle("Удалить закладку?");
-        builder.setMessage("Само сообщение останется в чате.");
-        builder.setPositiveButton("Удалить", (dialog, which) -> {
+        builder.setTitle(ModText.t("Удалить закладку?"));
+        builder.setMessage(ModText.t("Само сообщение останется в чате."));
+        builder.setPositiveButton(ModText.t("Удалить"), (dialog, which) -> {
             long userId = getUserConfig().getClientUserId();
             BookmarkList list = BookmarkStore.load(userId);
             list.remove(b.dialogId, b.messageId);
             BookmarkStore.save(userId, list);
             listView.adapter.update(true);
         });
-        builder.setNegativeButton("Отмена", null);
+        builder.setNegativeButton(ModText.t("Отмена"), null);
         showDialog(builder.create());
         return true;
     }

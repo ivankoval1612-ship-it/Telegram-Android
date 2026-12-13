@@ -6705,7 +6705,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         readItem = otherItem.addSubItem(read, R.drawable.msg_markread, LocaleController.getString(R.string.MarkAsRead));
         clearItem = otherItem.addSubItem(clear, R.drawable.msg_clear, LocaleController.getString(R.string.ClearHistory));
         blockItem = otherItem.addSubItem(block, R.drawable.msg_block, LocaleController.getString(R.string.BlockUser));
-        timedBanItem = otherItem.addSubItem(500, R.drawable.msg_block, "Бан с таймером");
+        timedBanItem = otherItem.addSubItem(500, R.drawable.msg_block, org.telegram.mod.ModText.t("Бан с таймером"));
 
         muteItem.setOnLongClickListener(e -> {
             performSelectedDialogsAction(selectedDialogs, mute, true, true);
@@ -13664,8 +13664,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
             presentFragment(new ChatActivity(args));
         });
-        io.add(R.drawable.msg_addfolder, "Локальные папки", () -> presentFragment(new org.telegram.mod.ui.FoldersActivity(org.telegram.mod.folders.FolderTree.ROOT)));
-        io.add(R.drawable.msg_fave, "Закладки", () -> presentFragment(new org.telegram.mod.ui.BookmarksActivity()));
+        io.add(R.drawable.msg_addfolder, org.telegram.mod.ModText.t("Локальные папки"), () -> presentFragment(new org.telegram.mod.ui.FoldersActivity(org.telegram.mod.folders.FolderTree.ROOT)));
+        io.add(R.drawable.msg_fave, org.telegram.mod.ModText.t("Закладки"), () -> presentFragment(new org.telegram.mod.ui.BookmarksActivity()));
         if (ApplicationLoader.applicationLoaderInstance != null) {
             ApplicationLoader.applicationLoaderInstance.addItemOptions(io);
         }

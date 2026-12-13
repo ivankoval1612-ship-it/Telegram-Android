@@ -1,5 +1,6 @@
 package org.telegram.mod.commands;
 
+import org.telegram.mod.ModText;
 import android.widget.Toast;
 
 import org.telegram.messenger.DialogObject;
@@ -27,10 +28,10 @@ public final class ChatCommands {
         int seconds = CommandParser.muteSeconds(value);
         if (seconds > 0) {
             if (dialogId < 0 || dialogId == chat.getUserConfig().getClientUserId()) {
-                toast(chat, "Команда .mute работает только в личном чате с собеседником");
+                toast(chat, ModText.t("Команда .mute работает только в личном чате с собеседником"));
             } else {
-                SpamMute.start(account, dialogId, seconds);
-                toast(chat, "Без звука и с удалением новых сообщений: " + seconds + " сек.");
+                SpamMute.start(account, dialogId, seconds, chat.messages);
+                toast(chat, ModText.t("Без звука, сообщения удаляются у обоих. Секунд") + ": " + seconds);
             }
             return true;
         }
@@ -38,9 +39,9 @@ public final class ChatCommands {
         if (name != null) {
             List<String> frames = AnimationStore.load().frames(name);
             if (frames == null) {
-                toast(chat, "Нет анимации «" + name + "»");
+                toast(chat, ModText.t("Нет анимации") + " «" + name + "»");
             } else if (!AnimationPlayer.play(account, dialogId, frames)) {
-                toast(chat, "В этом чате анимация уже идёт");
+                toast(chat, ModText.t("В этом чате анимация уже идёт"));
             }
             return true;
         }

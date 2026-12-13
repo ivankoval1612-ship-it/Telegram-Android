@@ -1,4 +1,5 @@
 import org.telegram.mod.animations.AnimationList;
+import org.telegram.mod.antispam.SpamBatch;
 import org.telegram.mod.bookmarks.BookmarkList;
 import org.telegram.mod.commands.CommandParser;
 import org.telegram.mod.folders.FolderTree;
@@ -91,6 +92,13 @@ public final class ModLogicTest {
         check(AnimationList.parse(anim.serialize()).serialize().equals(anim.serialize()), "anim round trip");
         anim.remove("мой");
         check(anim.frames("мой") == null, "anim removed");
+
+        SpamBatch batch = new SpamBatch();
+        check(batch.add(1) && !batch.add(2) && !batch.add(2) && !batch.add(-5), "batch scheduling");
+        for (int i = 3; i <= 250; i++) batch.add(i);
+        java.util.List<java.util.ArrayList<Integer>> parts = batch.drain();
+        check(parts.size() == 3 && parts.get(0).size() == 100 && parts.get(2).size() == 50, "batch split");
+        check(batch.drain().isEmpty() && batch.add(7), "batch reusable");
 
         System.out.println("OK: " + checks + " checks");
     }

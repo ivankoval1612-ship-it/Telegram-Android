@@ -34999,7 +34999,7 @@ public class ChatActivity extends BaseFragment implements
                 CharSequence text = getMessagesController().isPeerNoForwards(selectedObject.getDialogId()) ? null : selectedObject.messageOwner.message;
                 bookmarks.add(selectedObject.getDialogId(), selectedObject.getId(), text == null ? null : text.toString());
                 org.telegram.mod.bookmarks.BookmarkStore.save(userId, bookmarks);
-                android.widget.Toast.makeText(getParentActivity(), "Добавлено в закладки", android.widget.Toast.LENGTH_SHORT).show();
+                android.widget.Toast.makeText(getParentActivity(), org.telegram.mod.ModText.t("Добавлено в закладки"), android.widget.Toast.LENGTH_SHORT).show();
                 break;
             }
             case OPTION_RETRY: {
@@ -47893,7 +47893,7 @@ public class ChatActivity extends BaseFragment implements
         }
         if (chatMode == 0 && currentEncryptedChat == null && message.getId() > 0 && message.messageOwner != null
                 && message.messageOwner.ttl == 0 && message.messageOwner.ttl_period == 0 && !options.isEmpty()) {
-            items.add("В закладки");
+            items.add(org.telegram.mod.ModText.t("В закладки"));
             options.add(500);
             icons.add(R.drawable.msg_fave);
         }
