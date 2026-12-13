@@ -11,6 +11,7 @@ public final class ModFlags {
     public static final String HIDE_NOTIFICATION_TEXT = "hide_notification_text";
 
     public static final String COMMANDS = "chat_commands";
+    public static final String LINK_CHECK = "link_check";
 
     private ModFlags() {
     }
@@ -24,7 +25,7 @@ public final class ModFlags {
     }
 
     public static void reset() {
-        preferences().edit().remove(ASK_ROUND_CAMERA).remove(HIDE_NOTIFICATION_TEXT).remove(COMMANDS).apply();
+        preferences().edit().remove(ASK_ROUND_CAMERA).remove(HIDE_NOTIFICATION_TEXT).remove(COMMANDS).remove(LINK_CHECK).apply();
     }
 
     private static SharedPreferences preferences() {

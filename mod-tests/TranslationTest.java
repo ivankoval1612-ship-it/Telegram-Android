@@ -20,7 +20,8 @@ public final class TranslationTest {
             walk.filter(p -> p.toString().endsWith(".java")
                     && !p.toString().endsWith("Translations.java")
                     && !p.toString().endsWith("AnimationList.java")
-                    && (p.toString().contains("/ui/") || p.toString().contains("/commands/") || p.toString().contains("/camera/")))
+                    && !p.toString().endsWith("LinkAnalyzer.java")
+                    && (p.toString().contains("/ui/") || p.toString().contains("/links/") || p.toString().contains("/commands/") || p.toString().contains("/camera/")))
                     .forEach(files::add);
         }
         Pattern literal = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"");

@@ -1,6 +1,7 @@
 package org.telegram.mod.ui;
 
 import org.telegram.mod.ModText;
+import org.telegram.mod.links.SecretStore;
 import android.app.TimePickerDialog;
 import android.view.View;
 
@@ -120,6 +121,12 @@ public class ModSettingsActivity extends UniversalFragment {
         add(8, ModText.t("Статистика"), "количество чатов непрочитанные", null, () -> presentFragment(new StatsActivity()));
         add(8, ModText.t("Скопировать резервную копию"), "backup экспорт настройки восстановление", null, this::createBackup);
         add(8, ModText.t("Восстановить из буфера"), "backup импорт настройки", null, this::restoreBackup);
+        add(9, ModText.t("Проверка ссылок"), "сканер скример вирус фишинг флажок", () -> onOff(ModFlags.LINK_CHECK), () -> toggle(ModFlags.LINK_CHECK));
+        add(9, ModText.t("Ключ VirusTotal"), "api скан сканер ссылки", () -> SecretStore.load().isEmpty() ? ModText.t("Нет") : ModText.t("Вкл."),
+                () -> ModDialogs.ask(this, ModText.t("Ключ VirusTotal (пусто: удалить). Адреса внешних ссылок, которые вы нажимаете, будут отправляться в VirusTotal."), "", true, value -> {
+                    if (!SecretStore.save(value.trim())) ModDialogs.message(this, ModText.t("Не удалось сохранить ключ."));
+                    refresh();
+                }));
         add(9, ModText.t("Код-пароль и биометрия"), "pin отпечаток блокировка приложения скрыть", null, () -> presentFragment(PasscodeActivity.determineOpenFragment()));
     }
 
@@ -184,6 +191,7 @@ public class ModSettingsActivity extends UniversalFragment {
                 QuietHours.reset();
                 NotificationRules.reset();
                 ModFlags.reset();
+                SecretStore.save("");
                 refresh();
             });
             builder.setNegativeButton(ModText.t("Отмена"), null);

@@ -38292,8 +38292,38 @@ public class ChatActivity extends BaseFragment implements
         getConnectionsManager().sendRequest(req, null);
     }
 
+    private boolean modLinkApproved;
+
+    private void modOpenApproved(Runnable open) {
+        modLinkApproved = true;
+        try {
+            open.run();
+        } finally {
+            modLinkApproved = false;
+        }
+    }
+
+    private static String modShownText(CharacterStyle span, MessageObject messageObject) {
+        if (messageObject == null) return null;
+        for (CharSequence text : new CharSequence[]{messageObject.messageText, messageObject.caption}) {
+            if (text instanceof Spanned) {
+                int start = ((Spanned) text).getSpanStart(span);
+                if (start >= 0) return text.subSequence(start, ((Spanned) text).getSpanEnd(span)).toString();
+            }
+        }
+        return null;
+    }
+
     private void didPressMessageUrl(CharacterStyle url, boolean longPress, MessageObject messageObject, ChatMessageCell cell) {
         if (url == null || getParentActivity() == null) {
+            return;
+        }
+        if (!longPress && !modLinkApproved && url instanceof URLSpan && org.telegram.mod.links.LinkGuard.intercept(this,
+                ((URLSpan) url).getURL(), modShownText(url, messageObject),
+                () -> modOpenApproved(() -> didPressMessageUrl(url, false, messageObject, cell)))) {
+            if (cell != null) {
+                cell.resetPressedLink(-1);
+            }
             return;
         }
         boolean noforwards = isPeerNoForwards() || (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards);
@@ -41784,6 +41814,10 @@ public class ChatActivity extends BaseFragment implements
                     !(TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeCopy.class))) {
                 return;
             }
+            if (buttonTypeUrl != null && !modLinkApproved && org.telegram.mod.links.LinkGuard.intercept(ChatActivity.this, buttonTypeUrl.url, null,
+                    () -> modOpenApproved(() -> didPressBotButton(cell, button)))) {
+                return;
+            }
             chatActivityEnterView.didPressedBotButton(button, cell.getMessageObject(), cell.getMessageObject(), makeProgressForBotButton(cell, buttonTypeUrl != null ? buttonTypeUrl.url : null));
         }
 
@@ -42663,6 +42697,11 @@ public class ChatActivity extends BaseFragment implements
         @Override
         public void didPressWebPage(ChatMessageCell cell, TLRPC.WebPage webpage, String url, boolean safe) {
             if (url == null) {
+                return;
+            }
+            final boolean modSafe = safe;
+            if (!modLinkApproved && org.telegram.mod.links.LinkGuard.intercept(ChatActivity.this, url, null,
+                    () -> modOpenApproved(() -> didPressWebPage(cell, webpage, url, modSafe)))) {
                 return;
             }
             Uri uri = Uri.parse(url);

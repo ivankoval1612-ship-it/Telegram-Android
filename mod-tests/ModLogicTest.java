@@ -1,5 +1,6 @@
 import org.telegram.mod.animations.AnimationList;
 import org.telegram.mod.antispam.SpamBatch;
+import org.telegram.mod.links.LinkAnalyzer;
 import org.telegram.mod.bookmarks.BookmarkList;
 import org.telegram.mod.commands.CommandParser;
 import org.telegram.mod.folders.FolderTree;
@@ -13,6 +14,10 @@ public final class ModLogicTest {
     private static void check(boolean ok, String what) {
         checks++;
         if (!ok) throw new AssertionError(what);
+    }
+
+    private static LinkAnalyzer.Result clean(String url) {
+        return LinkAnalyzer.analyze(url, null);
     }
 
     public static void main(String[] args) {
@@ -99,6 +104,23 @@ public final class ModLogicTest {
         java.util.List<java.util.ArrayList<Integer>> parts = batch.drain();
         check(parts.size() == 3 && parts.get(0).size() == 100 && parts.get(2).size() == 50, "batch split");
         check(batch.drain().isEmpty() && batch.add(7), "batch reusable");
+
+        check(clean("https://t.me/durov").telegram && clean("tg://resolve?domain=a").telegram && clean("https://name.t.me").telegram, "telegram links");
+        check(!clean("https://t.me.evil.com/x").telegram && !clean("https://evil.com/?u=t.me").telegram && !clean("https://nott.me").telegram, "look-alikes are external");
+        check(clean("https://example.com/page.html").level() == LinkAnalyzer.CLEAN, "ordinary site");
+        check(clean("https://example.com").level() == LinkAnalyzer.CLEAN, ".com domain is not a .com file");
+        check(clean("http://bit.ly/abc").level() == LinkAnalyzer.SUSPICIOUS, "shortener");
+        check(clean("https://site.com/Screamer.mp4").level() == LinkAnalyzer.SUSPICIOUS, "screamer");
+        check(clean("http://192.168.0.1/a.apk").level() == LinkAnalyzer.SUSPICIOUS, "ip and apk");
+        check(clean("https://telegram.org@evil.com/").level() == LinkAnalyzer.DANGEROUS, "userinfo");
+        check(clean("https://evil.com\\@t.me/").host.equals("evil.com"), "backslash");
+        check(clean("https://te1egram.org").level() == LinkAnalyzer.DANGEROUS, "fake telegram");
+        check(clean("https://g\u043eogle.com").level() == LinkAnalyzer.DANGEROUS, "mixed letters");
+        check(LinkAnalyzer.analyze("https://evil.com/x", "google.com").level() == LinkAnalyzer.DANGEROUS, "text mismatch");
+        check(LinkAnalyzer.analyze("https://www.google.com/x", "Google.com").level() == LinkAnalyzer.CLEAN, "text match");
+        check(LinkAnalyzer.analyze("https://evil.com", "нажми сюда").level() == LinkAnalyzer.CLEAN, "plain words");
+        check(LinkAnalyzer.levelFor(0, 0) == 0 && LinkAnalyzer.levelFor(1, 0) == 1 && LinkAnalyzer.levelFor(2, 0) == 2, "scan verdict");
+        check(!LinkAnalyzer.isLink("@user") && !LinkAnalyzer.isLink("/start") && !LinkAnalyzer.isLink("mailto:a@b.c"), "not links");
 
         System.out.println("OK: " + checks + " checks");
     }
