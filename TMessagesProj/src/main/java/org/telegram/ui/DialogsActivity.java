@@ -13651,6 +13651,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
             presentFragment(new ChatActivity(args));
         });
+        io.add(R.drawable.msg_addfolder, "Локальные папки", () -> presentFragment(new org.telegram.mod.ui.FoldersActivity(org.telegram.mod.folders.FolderTree.ROOT)));
+        io.add(R.drawable.msg_fave, "Закладки", () -> presentFragment(new org.telegram.mod.ui.BookmarksActivity()));
         if (ApplicationLoader.applicationLoaderInstance != null) {
             ApplicationLoader.applicationLoaderInstance.addItemOptions(io);
         }

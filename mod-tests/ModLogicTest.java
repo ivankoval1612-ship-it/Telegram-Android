@@ -71,6 +71,12 @@ public final class ModLogicTest {
         check(BookmarkList.parse(marks.serialize()).serialize().equals(marks.serialize()), "bookmark round trip");
         check(BookmarkList.parse("junk\n1\t2\t%zz").items().isEmpty(), "damaged bookmarks");
 
+        FolderTree w = new FolderTree();
+        int wid = w.create(FolderTree.ROOT, "w").id;
+        w.setWords(wid, " работа, дом ");
+        check(FolderTree.parse(w.serialize()).get(wid).words().equals("работа, дом"), "folder words kept");
+        check(FolderTree.parse("1\t0\t0\t0\told\t5\n").get(1).words().isEmpty(), "old format still loads");
+
         System.out.println("OK: " + checks + " checks");
     }
 }

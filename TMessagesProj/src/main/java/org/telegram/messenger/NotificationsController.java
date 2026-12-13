@@ -1867,7 +1867,7 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     public String getShortStringForMessage(MessageObject messageObject, String[] userName, boolean[] preview) {
-        if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter) {
+        if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter || org.telegram.mod.ModFlags.is(org.telegram.mod.ModFlags.HIDE_NOTIFICATION_TEXT)) {
             return LocaleController.getString(R.string.NotificationHiddenMessage);
         }
         long dialogId = messageObject.messageOwner.dialog_id;
@@ -2563,7 +2563,7 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     private String getStringForMessage(MessageObject messageObject, boolean shortMessage, boolean[] text, boolean[] preview) {
-        if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter) {
+        if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter || org.telegram.mod.ModFlags.is(org.telegram.mod.ModFlags.HIDE_NOTIFICATION_TEXT)) {
             return LocaleController.getString(R.string.YouHaveNewMessage);
         }
         if (messageObject.isStoryPush || messageObject.isStoryMentionPush) {
@@ -5454,7 +5454,7 @@ public class NotificationsController extends BaseController implements Notificat
                     if (!DialogObject.isEncryptedDialog(dialogId)) {
                         boolean setPhoto = false;
                         if (preview[0] && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && !((ActivityManager) ApplicationLoader.applicationContext.getSystemService(Context.ACTIVITY_SERVICE)).isLowRamDevice()) {
-                            if (!waitingForPasscode && !messageObject.isSecretMedia() && (messageObject.type == MessageObject.TYPE_PHOTO || messageObject.isSticker())) {
+                            if (!waitingForPasscode && !org.telegram.mod.ModFlags.is(org.telegram.mod.ModFlags.HIDE_NOTIFICATION_TEXT) && !messageObject.isSecretMedia() && (messageObject.type == MessageObject.TYPE_PHOTO || messageObject.isSticker())) {
                                 File attach = getFileLoader().getPathToMessage(messageObject.messageOwner);
                                 File blurredAttach;
                                 if (attach.exists() && messageObject.hasMediaSpoilers()) {
@@ -5542,7 +5542,7 @@ public class NotificationsController extends BaseController implements Notificat
                         if (!setPhoto) {
                             messagingStyle.addMessage(message, ((long) messageObject.messageOwner.date) * 1000, person);
                         }
-                        if (preview[0] && !waitingForPasscode && messageObject.isVoice()) {
+                        if (preview[0] && !waitingForPasscode && !org.telegram.mod.ModFlags.is(org.telegram.mod.ModFlags.HIDE_NOTIFICATION_TEXT) && messageObject.isVoice()) {
                             List<NotificationCompat.MessagingStyle.Message> messages = messagingStyle.getMessages();
                             if (!messages.isEmpty()) {
                                 File f = getFileLoader().getPathToMessage(messageObject.messageOwner);

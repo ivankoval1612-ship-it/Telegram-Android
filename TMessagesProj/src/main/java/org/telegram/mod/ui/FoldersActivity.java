@@ -5,8 +5,9 @@ import android.view.View;
 import android.widget.FrameLayout;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
+import org.telegram.mod.ChatTypes;
+import org.telegram.mod.notifications.KeywordFilter;
 import org.telegram.mod.folders.FolderStore;
 import org.telegram.mod.folders.FolderTree;
 import org.telegram.tgnet.TLRPC;
@@ -36,13 +37,14 @@ public class FoldersActivity extends UniversalFragment {
     private static final int ID_UP = 6;
     private static final int ID_DOWN = 7;
     private static final int ID_DELETE = 8;
+    private static final int ID_WORDS = 9;
     private static final int ID_FOLDERS = 1000;
     private static final int ID_CHATS = 1_000_000;
 
     private static final int[] COLORS = {0xFF3A9BDC, 0xFFE5534B, 0xFFEF8B1C, 0xFF46B450, 0xFF9B59D0, 0xFF7A8794};
     private static final String[] COLOR_NAMES = {"Синий", "Красный", "Оранжевый", "Зелёный", "Фиолетовый", "Серый"};
-    private static final int[] AUTO = {FolderTree.AUTO_PRIVATE, FolderTree.AUTO_BOTS, FolderTree.AUTO_GROUPS, FolderTree.AUTO_CHANNELS};
-    private static final String[] AUTO_NAMES = {"Личные", "Боты", "Группы", "Каналы"};
+    private static final int[] AUTO = {FolderTree.AUTO_PRIVATE, FolderTree.AUTO_BOTS, FolderTree.AUTO_GROUPS, FolderTree.AUTO_CHANNELS, FolderTree.ONLY_UNREAD};
+    private static final String[] AUTO_NAMES = {"Личные", "Боты", "Группы", "Каналы", "Только непрочитанные"};
 
     private final int folderId;
     private final List<FolderTree.Folder> shownFolders = new ArrayList<>();
@@ -113,6 +115,7 @@ public class FoldersActivity extends UniversalFragment {
         items.add(UItem.asButton(ID_RENAME, "Переименовать"));
         items.add(UItem.asButton(ID_COLOR, "Цвет"));
         items.add(UItem.asButton(ID_AUTO, "Автодобавление по типу", autoLabel(current.autoTypes())));
+        items.add(UItem.asButton(ID_WORDS, "Добавлять по словам в названии", current.words().isEmpty() ? "Нет" : current.words()));
         items.add(UItem.asButton(ID_UP, "Поднять в списке"));
         items.add(UItem.asButton(ID_DOWN, "Опустить в списке"));
         items.add(UItem.asButton(ID_DELETE, "Удалить папку").red());
@@ -150,6 +153,15 @@ public class FoldersActivity extends UniversalFragment {
             });
         } else if (item.id == ID_AUTO) {
             chooseAuto();
+        } else if (item.id == ID_WORDS) {
+            FolderTree.Folder folder = load().get(folderId);
+            if (folder != null) {
+                askName("Слова через запятую", folder.words(), words -> {
+                    FolderTree tree = load();
+                    tree.setWords(folderId, words);
+                    save(tree);
+                });
+            }
         } else if (item.id == ID_UP || item.id == ID_DOWN) {
             FolderTree tree = load();
             tree.shift(folderId, item.id == ID_UP ? -1 : 1);
@@ -220,27 +232,21 @@ public class FoldersActivity extends UniversalFragment {
         presentFragment(picker);
     }
 
-    /** Chats added by hand plus loaded chats that match the folder's automatic types. */
+    /** Chats added by hand plus loaded chats that match the folder's rules. */
     private List<Long> chatsOf(FolderTree.Folder folder) {
         Set<Long> result = new LinkedHashSet<>(folder.chats());
-        if (folder.autoTypes() != 0) {
+        int types = folder.autoTypes() & ~FolderTree.ONLY_UNREAD;
+        if (types != 0 || !folder.words().isEmpty()) {
+            boolean onlyUnread = (folder.autoTypes() & FolderTree.ONLY_UNREAD) != 0;
             for (TLRPC.Dialog dialog : getMessagesController().getAllDialogs()) {
-                if ((folder.autoTypes() & typeOf(dialog.id)) != 0) result.add(dialog.id);
+                int type = ChatTypes.of(getMessagesController(), dialog.id);
+                if (type == 0 || onlyUnread && dialog.unread_count == 0 && !dialog.unread_mark) continue;
+                if ((types & type) != 0 || KeywordFilter.matches(folder.words(), DialogObject.getName(currentAccount, dialog.id))) {
+                    result.add(dialog.id);
+                }
             }
         }
         return new ArrayList<>(result);
-    }
-
-    private int typeOf(long dialogId) {
-        if (DialogObject.isEncryptedDialog(dialogId) || DialogObject.isFolderDialogId(dialogId)) return 0;
-        if (dialogId > 0) {
-            TLRPC.User user = getMessagesController().getUser(dialogId);
-            if (user == null) return 0;
-            return user.bot ? FolderTree.AUTO_BOTS : FolderTree.AUTO_PRIVATE;
-        }
-        TLRPC.Chat chat = getMessagesController().getChat(-dialogId);
-        if (chat == null) return 0;
-        return ChatObject.isChannelAndNotMegaGroup(chat) ? FolderTree.AUTO_CHANNELS : FolderTree.AUTO_GROUPS;
     }
 
     private String chatName(long dialogId) {

@@ -2,6 +2,7 @@ package org.telegram.mod.backup;
 
 import android.util.Base64;
 
+import org.telegram.mod.ModFlags;
 import org.telegram.mod.bookmarks.BookmarkList;
 import org.telegram.mod.bookmarks.BookmarkStore;
 import org.telegram.mod.camera.RoundCameraPreference;
@@ -28,6 +29,8 @@ public final class ModBackup {
                 + line("quiet_start", String.valueOf(QuietHours.start()))
                 + line("quiet_end", String.valueOf(QuietHours.end()))
                 + line("words", NotificationRules.keywords())
+                + line(ModFlags.ASK_ROUND_CAMERA, String.valueOf(ModFlags.is(ModFlags.ASK_ROUND_CAMERA)))
+                + line(ModFlags.HIDE_NOTIFICATION_TEXT, String.valueOf(ModFlags.is(ModFlags.HIDE_NOTIFICATION_TEXT)))
                 + line("folders", FolderStore.load(userId).serialize())
                 + line("bookmarks", BookmarkStore.load(userId).serialize());
         return PREFIX + Base64.encodeToString(BackupCrypto.encrypt(data, password), Base64.NO_WRAP);
@@ -46,6 +49,8 @@ public final class ModBackup {
         QuietHours.setStart(Integer.parseInt(values.get("quiet_start")));
         QuietHours.setEnd(Integer.parseInt(values.get("quiet_end")));
         NotificationRules.setKeywords(values.get("words"));
+        ModFlags.set(ModFlags.ASK_ROUND_CAMERA, Boolean.parseBoolean(values.get(ModFlags.ASK_ROUND_CAMERA)));
+        ModFlags.set(ModFlags.HIDE_NOTIFICATION_TEXT, Boolean.parseBoolean(values.get(ModFlags.HIDE_NOTIFICATION_TEXT)));
         FolderStore.save(userId, FolderTree.parse(values.get("folders")));
         BookmarkStore.save(userId, BookmarkList.parse(values.get("bookmarks")));
     }

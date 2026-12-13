@@ -4537,6 +4537,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                             } else if ((sendVoiceEnabled || dictHoldMode) && sendRoundEnabled) { // [DICT-HOLD] dictation ⇄ round video
                                 delegate.onSwitchRecordMode(!isInVideoMode());
                                 setRecordVideoButtonVisible(!isInVideoMode(), true);
+                                if (isInVideoMode()) {
+                                    org.telegram.mod.camera.RoundCameraChooser.onVideoModeSelected(parentFragment);
+                                }
                             } else {
                                 delegate.needShowMediaBanHint();
                             }

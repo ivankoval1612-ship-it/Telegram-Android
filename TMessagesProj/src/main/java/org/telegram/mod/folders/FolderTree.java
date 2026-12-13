@@ -18,6 +18,8 @@ public final class FolderTree {
     public static final int AUTO_BOTS = 2;
     public static final int AUTO_GROUPS = 4;
     public static final int AUTO_CHANNELS = 8;
+    /** Narrows automatically added chats to the unread ones. */
+    public static final int ONLY_UNREAD = 16;
 
     public static final class Folder {
         public final int id;
@@ -25,6 +27,7 @@ public final class FolderTree {
         String name;
         int color;
         int autoTypes;
+        String words = "";
         final Set<Long> chats = new LinkedHashSet<>();
 
         Folder(int id, int parentId, String name) {
@@ -37,6 +40,7 @@ public final class FolderTree {
         public String name() { return name; }
         public int color() { return color; }
         public int autoTypes() { return autoTypes; }
+        public String words() { return words; }
         public List<Long> chats() { return new ArrayList<>(chats); }
     }
 
@@ -83,6 +87,12 @@ public final class FolderTree {
     public void toggleAutoType(int id, int type) {
         Folder folder = get(id);
         if (folder != null) folder.autoTypes ^= type;
+    }
+
+    /** Chats whose name contains one of these comma-separated words are added automatically. */
+    public void setWords(int id, String words) {
+        Folder folder = get(id);
+        if (folder != null && words != null) folder.words = words.trim();
     }
 
     /** Removes the folder and everything nested in it. Chats themselves are not affected. */
@@ -133,7 +143,7 @@ public final class FolderTree {
                 out.append(chat);
                 first = false;
             }
-            out.append('\n');
+            out.append('\t').append(encode(folder.words)).append('\n');
         }
         return out.toString();
     }
@@ -145,13 +155,14 @@ public final class FolderTree {
         Map<Integer, Folder> byId = new HashMap<>();
         for (String line : data.split("\n")) {
             String[] p = line.split("\t", -1);
-            if (p.length != 6) continue;
+            if (p.length != 6 && p.length != 7) continue;
             try {
                 int id = Integer.parseInt(p[0]);
                 if (id <= ROOT || byId.containsKey(id)) continue;
                 Folder folder = new Folder(id, Integer.parseInt(p[1]), decode(p[4]));
                 folder.color = Integer.parseInt(p[2]);
                 folder.autoTypes = Integer.parseInt(p[3]);
+                if (p.length == 7) folder.words = decode(p[6]);
                 for (String chat : p[5].split(",")) {
                     if (!chat.isEmpty()) folder.chats.add(Long.parseLong(chat));
                 }

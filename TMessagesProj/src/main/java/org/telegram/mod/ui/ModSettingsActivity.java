@@ -5,6 +5,7 @@ import android.view.View;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Utilities;
+import org.telegram.mod.ModFlags;
 import org.telegram.mod.backup.ModBackup;
 import org.telegram.mod.camera.RoundCameraPreference;
 import org.telegram.mod.folders.FolderTree;
@@ -88,6 +89,7 @@ public class ModSettingsActivity extends UniversalFragment {
         add(1, "Локальные папки", "организация чатов", null, () -> presentFragment(new FoldersActivity(FolderTree.ROOT)));
         add(2, "Закладки", "сохраненные сообщения", null, () -> presentFragment(new BookmarksActivity()));
         add(3, "Камера в начале кружка", "видеосообщение фронтальная задняя", () -> CAMERA_NAMES[Math.abs(RoundCameraPreference.get() % 3)], this::chooseCamera);
+        add(3, "Спрашивать камеру перед кружком", "выбор передняя задняя кнопка", () -> onOff(ModFlags.ASK_ROUND_CAMERA), () -> toggle(ModFlags.ASK_ROUND_CAMERA));
         add(3, "Качество кружков", "видеосообщение разрешение битрейт", null, () -> presentFragment(new RoundVideoSettingsActivity()));
         add(3, "Автозагрузка и качество", "фото видео документы wifi мобильный", null, () -> presentFragment(new DataSettingsActivity()));
         add(3, "Менеджер кэша", "память очистить по чатам файлы", null, () -> presentFragment(new CacheControlActivity()));
@@ -107,10 +109,12 @@ public class ModSettingsActivity extends UniversalFragment {
                     refresh();
                 }));
         add(4, "Звуки и уведомления чатов", "мелодия", null, () -> presentFragment(new NotificationsSettingsActivity()));
+        add(5, "Скрывать текст в уведомлениях", "экран блокировки содержимое", () -> onOff(ModFlags.HIDE_NOTIFICATION_TEXT), () -> toggle(ModFlags.HIDE_NOTIFICATION_TEXT));
         add(5, "Конфиденциальность Telegram", "онлайн прочитано номер блокировка", null, () -> presentFragment(new PrivacySettingsActivity()));
         add(6, "Локальные папки", "вложенные", null, () -> presentFragment(new FoldersActivity(FolderTree.ROOT)));
         add(6, "Папки Telegram", "фильтры вкладки", null, () -> presentFragment(new FiltersSetupActivity()));
         add(7, "Энергосбережение", "производительность батарея анимации", null, () -> presentFragment(new LiteModeSettingsActivity()));
+        add(8, "Статистика", "количество чатов непрочитанные", null, () -> presentFragment(new StatsActivity()));
         add(8, "Скопировать резервную копию", "backup экспорт настройки восстановление", null, this::createBackup);
         add(8, "Восстановить из буфера", "backup импорт настройки", null, this::restoreBackup);
         add(9, "Код-пароль и биометрия", "pin отпечаток блокировка приложения скрыть", null, () -> presentFragment(PasscodeActivity.determineOpenFragment()));
@@ -176,6 +180,7 @@ public class ModSettingsActivity extends UniversalFragment {
                 RoundCameraPreference.reset();
                 QuietHours.reset();
                 NotificationRules.reset();
+                ModFlags.reset();
                 refresh();
             });
             builder.setNegativeButton("Отмена", null);
@@ -190,6 +195,15 @@ public class ModSettingsActivity extends UniversalFragment {
 
     private void refresh() {
         if (listView != null) listView.adapter.update(true);
+    }
+
+    private static String onOff(String flag) {
+        return ModFlags.is(flag) ? "Вкл." : "Выкл.";
+    }
+
+    private void toggle(String flag) {
+        ModFlags.set(flag, !ModFlags.is(flag));
+        refresh();
     }
 
     private void chooseCamera() {
