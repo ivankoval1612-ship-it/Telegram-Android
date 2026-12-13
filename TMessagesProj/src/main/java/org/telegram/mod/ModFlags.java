@@ -10,6 +10,8 @@ public final class ModFlags {
     public static final String ASK_ROUND_CAMERA = "ask_round_camera";
     public static final String HIDE_NOTIFICATION_TEXT = "hide_notification_text";
 
+    public static final String COMMANDS = "chat_commands";
+
     private ModFlags() {
     }
 
@@ -22,7 +24,7 @@ public final class ModFlags {
     }
 
     public static void reset() {
-        preferences().edit().remove(ASK_ROUND_CAMERA).remove(HIDE_NOTIFICATION_TEXT).apply();
+        preferences().edit().remove(ASK_ROUND_CAMERA).remove(HIDE_NOTIFICATION_TEXT).remove(COMMANDS).apply();
     }
 
     private static SharedPreferences preferences() {

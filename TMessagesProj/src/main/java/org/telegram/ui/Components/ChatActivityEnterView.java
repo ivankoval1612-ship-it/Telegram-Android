@@ -12266,6 +12266,9 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     public boolean processSendingText(CharSequence text, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars) {
+        if (scheduleDate == 0 && payStars <= 0 && org.telegram.mod.commands.ChatCommands.handle(parentFragment, dialog_id, text)) {
+            return true;
+        }
         if (replyingQuote != null && parentFragment != null && replyingQuote.outdated) {
             parentFragment.showQuoteMessageUpdate();
             return false;

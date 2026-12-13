@@ -1,4 +1,6 @@
+import org.telegram.mod.animations.AnimationList;
 import org.telegram.mod.bookmarks.BookmarkList;
+import org.telegram.mod.commands.CommandParser;
 import org.telegram.mod.folders.FolderTree;
 import org.telegram.mod.notifications.KeywordFilter;
 import org.telegram.mod.search.SettingsSearch;
@@ -76,6 +78,19 @@ public final class ModLogicTest {
         w.setWords(wid, " работа, дом ");
         check(FolderTree.parse(w.serialize()).get(wid).words().equals("работа, дом"), "folder words kept");
         check(FolderTree.parse("1\t0\t0\t0\told\t5\n").get(1).words().isEmpty(), "old format still loads");
+
+        check(CommandParser.muteSeconds(".mute10") == 10 && CommandParser.muteSeconds(" .mute 5 ") == 5, "mute");
+        check(CommandParser.muteSeconds(".mute") == -1 && CommandParser.muteSeconds(".mute0") == -1
+                && CommandParser.muteSeconds(".mute9999") == -1 && CommandParser.muteSeconds("напиши .mute10") == -1, "not mute");
+        check(CommandParser.animationName(".anim сон").equals("сон") && CommandParser.animationName(".animсон") == null, "anim");
+
+        AnimationList anim = AnimationList.presets();
+        check(anim.frames("СОН").size() == 4, "preset");
+        check(anim.put("Мой", java.util.Arrays.asList("a\tb", "c")) && !anim.put("x", java.util.Arrays.asList("a"))
+                && !anim.put("y", java.util.Arrays.asList("a", " ")), "validation");
+        check(AnimationList.parse(anim.serialize()).serialize().equals(anim.serialize()), "anim round trip");
+        anim.remove("мой");
+        check(anim.frames("мой") == null, "anim removed");
 
         System.out.println("OK: " + checks + " checks");
     }

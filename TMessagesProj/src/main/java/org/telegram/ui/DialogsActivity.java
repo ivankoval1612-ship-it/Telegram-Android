@@ -595,6 +595,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuSubItem readItem;
     @Nullable
     private ActionBarMenuSubItem blockItem;
+    private ActionBarMenuSubItem timedBanItem;
 
     private float additionalFloatingTranslation;
     private float floatingButtonPanOffset;
@@ -3948,6 +3949,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         undoView.showWithAction(did, UndoView.ACTION_REMOVED_FROM_FOLDER, neverShow.size(), filter, null, null);
                     }
                     hideActionMode(false);
+                } else if (id == 500) {
+                    if (selectedDialogs.size() == 1) {
+                        long userId = selectedDialogs.get(0);
+                        hideActionMode(true);
+                        org.telegram.mod.ui.BanMenu.show(DialogsActivity.this, userId);
+                    }
                 } else if (id == pin || id == read || id == delete || id == clear || id == mute || id == archive || id == block || id == archive2 || id == pin2) {
                     performSelectedDialogsAction(selectedDialogs, id, true, false);
                 }
@@ -6698,6 +6705,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         readItem = otherItem.addSubItem(read, R.drawable.msg_markread, LocaleController.getString(R.string.MarkAsRead));
         clearItem = otherItem.addSubItem(clear, R.drawable.msg_clear, LocaleController.getString(R.string.ClearHistory));
         blockItem = otherItem.addSubItem(block, R.drawable.msg_block, LocaleController.getString(R.string.BlockUser));
+        timedBanItem = otherItem.addSubItem(500, R.drawable.msg_block, "Бан с таймером");
 
         muteItem.setOnLongClickListener(e -> {
             performSelectedDialogsAction(selectedDialogs, mute, true, true);
@@ -10086,6 +10094,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     pin2Item.setVisibility(View.GONE);
                 }
             }
+        }
+        if (timedBanItem != null) {
+            boolean oneUser = selectedDialogs.size() == 1 && selectedDialogs.get(0) > 0
+                    && selectedDialogs.get(0) != getUserConfig().getClientUserId();
+            timedBanItem.setVisibility(oneUser ? View.VISIBLE : View.GONE);
         }
         if (blockItem != null) {
             if (cantBlockCount != 0) {

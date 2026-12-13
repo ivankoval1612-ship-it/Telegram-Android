@@ -86,6 +86,8 @@ public class ModSettingsActivity extends UniversalFragment {
         entries.clear();
         add(0, "Темы оформления", "цвет ночной дизайн", null, () -> presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC)));
         add(0, "Анимации", "эффекты стикеры", null, () -> presentFragment(new LiteModeSettingsActivity()));
+        add(2, "Команды в чате", "mute anim антиспам спам", () -> onOff(ModFlags.COMMANDS), this::toggleCommands);
+        add(2, "Анимации в чате", "кадры создать эмодзи", null, () -> presentFragment(new AnimationsActivity()));
         add(1, "Локальные папки", "организация чатов", null, () -> presentFragment(new FoldersActivity(FolderTree.ROOT)));
         add(2, "Закладки", "сохраненные сообщения", null, () -> presentFragment(new BookmarksActivity()));
         add(3, "Камера в начале кружка", "видеосообщение фронтальная задняя", () -> CAMERA_NAMES[Math.abs(RoundCameraPreference.get() % 3)], this::chooseCamera);
@@ -204,6 +206,19 @@ public class ModSettingsActivity extends UniversalFragment {
     private void toggle(String flag) {
         ModFlags.set(flag, !ModFlags.is(flag));
         refresh();
+    }
+
+    private void toggleCommands() {
+        if (ModFlags.is(ModFlags.COMMANDS)) {
+            toggle(ModFlags.COMMANDS);
+            return;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle("Включить команды?");
+        builder.setMessage(".mute10 — 10 секунд без звука, а новые сообщения собеседника удаляются у вас безвозвратно (только в личных чатах).\n\n.anim сон — отправляет сообщение и меняет его по кадрам.");
+        builder.setPositiveButton("Включить", (dialog, which) -> toggle(ModFlags.COMMANDS));
+        builder.setNegativeButton("Отмена", null);
+        showDialog(builder.create());
     }
 
     private void chooseCamera() {
