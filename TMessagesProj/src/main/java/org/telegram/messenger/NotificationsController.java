@@ -4429,7 +4429,7 @@ public class NotificationsController extends BaseController implements Notificat
                 mBuilder.setStyle(inboxStyle);
             }
 
-            if (!notifyAboutLast || !value || MediaController.getInstance().isRecordingAudio() || silent == 1 || org.telegram.mod.notifications.QuietHours.isQuietNow()) {
+            if (!notifyAboutLast || !value || MediaController.getInstance().isRecordingAudio() || silent == 1 || org.telegram.mod.notifications.NotificationRules.shouldSilence(currentAccount, lastMessageObject)) {
                 notifyDisabled = true;
             }
 

@@ -1,4 +1,7 @@
+import org.telegram.mod.bookmarks.BookmarkList;
 import org.telegram.mod.folders.FolderTree;
+import org.telegram.mod.notifications.KeywordFilter;
+import org.telegram.mod.search.SettingsSearch;
 import org.telegram.mod.notifications.QuietWindow;
 
 public final class ModLogicTest {
@@ -53,6 +56,20 @@ public final class ModLogicTest {
         check(!QuietWindow.contains(12 * 60, 23 * 60, 7 * 60), "day");
         check(QuietWindow.contains(600, 540, 660) && !QuietWindow.contains(700, 540, 660), "same day");
         check(!QuietWindow.contains(100, 100, 100), "empty window");
+
+        check(SettingsSearch.matches("ТИХИЕ часы", "Тихие часы: начало"), "search");
+        check(!SettingsSearch.matches("кэш", "Тихие часы") && SettingsSearch.matches("  ", "x"), "search miss and blank");
+        check(KeywordFilter.matches("реклама, Скидк", "Большие СКИДКИ") && !KeywordFilter.matches(" , ", "текст"), "keywords");
+        check(!KeywordFilter.matches("a", null), "no text");
+
+        BookmarkList marks = new BookmarkList();
+        marks.add(5, 1, "первая\tстрока\nвторая");
+        marks.add(-7, 2, new String(new char[200]).replace('\0', 'x'));
+        marks.add(5, 1, "заново");
+        check(marks.items().size() == 2 && marks.items().get(0).preview.equals("заново"), "bookmark replaced, newest first");
+        check(marks.items().get(1).preview.length() == BookmarkList.PREVIEW_LENGTH + 1, "preview trimmed");
+        check(BookmarkList.parse(marks.serialize()).serialize().equals(marks.serialize()), "bookmark round trip");
+        check(BookmarkList.parse("junk\n1\t2\t%zz").items().isEmpty(), "damaged bookmarks");
 
         System.out.println("OK: " + checks + " checks");
     }

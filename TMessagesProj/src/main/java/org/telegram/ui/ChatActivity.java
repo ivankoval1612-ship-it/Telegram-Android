@@ -34993,6 +34993,15 @@ public class ChatActivity extends BaseFragment implements
         }
         boolean preserveDim = false;
         switch (option) {
+            case 500: {
+                long userId = getUserConfig().getClientUserId();
+                org.telegram.mod.bookmarks.BookmarkList bookmarks = org.telegram.mod.bookmarks.BookmarkStore.load(userId);
+                CharSequence text = getMessagesController().isPeerNoForwards(selectedObject.getDialogId()) ? null : selectedObject.messageOwner.message;
+                bookmarks.add(selectedObject.getDialogId(), selectedObject.getId(), text == null ? null : text.toString());
+                org.telegram.mod.bookmarks.BookmarkStore.save(userId, bookmarks);
+                android.widget.Toast.makeText(getParentActivity(), "Добавлено в закладки", android.widget.Toast.LENGTH_SHORT).show();
+                break;
+            }
             case OPTION_RETRY: {
                 final MessageObject object = selectedObject;
                 final MessageObject.GroupedMessages group = selectedObjectGroup;
@@ -47881,6 +47890,12 @@ public class ChatActivity extends BaseFragment implements
             items.add(getString(R.string.WelcomeMessageRevert));
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
+        }
+        if (chatMode == 0 && currentEncryptedChat == null && message.getId() > 0 && message.messageOwner != null
+                && message.messageOwner.ttl == 0 && message.messageOwner.ttl_period == 0 && !options.isEmpty()) {
+            items.add("В закладки");
+            options.add(500);
+            icons.add(R.drawable.msg_fave);
         }
     }
 
