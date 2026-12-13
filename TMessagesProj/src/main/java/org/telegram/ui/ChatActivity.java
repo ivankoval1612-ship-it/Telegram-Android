@@ -38318,9 +38318,11 @@ public class ChatActivity extends BaseFragment implements
         if (url == null || getParentActivity() == null) {
             return;
         }
+        final MessageObject tappedMessage = messageObject;
+        final ChatMessageCell tappedCell = cell;
         if (!longPress && !modLinkApproved && url instanceof URLSpan && org.telegram.mod.links.LinkGuard.intercept(this,
                 ((URLSpan) url).getURL(), modShownText(url, messageObject),
-                () -> modOpenApproved(() -> didPressMessageUrl(url, false, messageObject, cell)))) {
+                () -> modOpenApproved(() -> didPressMessageUrl(url, false, tappedMessage, tappedCell)))) {
             if (cell != null) {
                 cell.resetPressedLink(-1);
             }
