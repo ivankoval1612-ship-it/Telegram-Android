@@ -20,6 +20,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Test mod logic
+        run: sh mod-tests/run.sh
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
       - name: Install SDK and NDK

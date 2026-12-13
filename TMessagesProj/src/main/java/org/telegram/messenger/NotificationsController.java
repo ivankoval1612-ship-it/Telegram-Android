@@ -3400,7 +3400,7 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     private void playInChatSound() {
-        if (!inChatSoundEnabled || MediaController.getInstance().isRecordingAudio()) {
+        if (!inChatSoundEnabled || MediaController.getInstance().isRecordingAudio() || org.telegram.mod.notifications.QuietHours.isQuietNow()) {
             return;
         }
         try {
@@ -4429,7 +4429,7 @@ public class NotificationsController extends BaseController implements Notificat
                 mBuilder.setStyle(inboxStyle);
             }
 
-            if (!notifyAboutLast || !value || MediaController.getInstance().isRecordingAudio() || silent == 1) {
+            if (!notifyAboutLast || !value || MediaController.getInstance().isRecordingAudio() || silent == 1 || org.telegram.mod.notifications.QuietHours.isQuietNow()) {
                 notifyDisabled = true;
             }
 
